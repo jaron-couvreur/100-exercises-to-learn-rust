@@ -13,6 +13,48 @@
 // You don't have to though: it's perfectly okay to write three separate
 // implementations manually. Venture further only if you're curious.
 
+trait Power<T> {
+    type Target;
+
+    fn power (self, value: T) -> Self::Target;
+}
+
+impl Power<u16> for u32 {
+    type Target = u32;
+
+    fn power(self, value: u16) -> Self::Target {
+        let mut result = self;
+        for i in 1..value {
+            result = result * self;
+        }
+        result.into()
+    }
+}
+
+impl Power<u32> for u32 {
+    type Target = u32;
+
+    fn power(self, value: u32) -> Self::Target {
+        let mut result = self;
+        for i in 1..value {
+            result = result * self;
+        }
+        result
+    }
+}
+
+impl Power<&u32> for u32 {
+    type Target = u32;
+
+    fn power(self, value: &u32) -> Self::Target {
+        let mut result = self;
+        for i in 1..*value {
+            result = result * self;
+        }
+        result
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::Power;
