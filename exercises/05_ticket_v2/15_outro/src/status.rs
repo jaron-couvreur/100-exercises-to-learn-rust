@@ -1,10 +1,44 @@
 // TODO: Implement `TryFrom<String>` and `TryFrom<&str>` for the `Status` enum.
 //  The parsing should be case-insensitive.
 
+use thiserror::Error;
+
+#[derive(Clone, Debug, PartialEq)]
 pub enum Status {
     ToDo,
     InProgress,
     Done,
+}
+
+#[derive(Error, Debug)]
+pub enum StatusError {
+    #[error("Invalid status {0}")]
+    Invalid(String)
+}
+
+impl TryFrom<String> for Status {
+    type Error = StatusError;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        if value.to_lowercase() == "todo" {
+            return Ok(Status::ToDo)
+        }
+        if value.to_lowercase() == "inprogress" {
+            return Ok(Status::InProgress)
+        }
+        if value.to_lowercase() == "done" {
+            return Ok(Status::Done)
+        }
+        Err(StatusError::Invalid(value))
+    }
+}
+
+impl TryFrom<&str> for Status {
+    type Error = StatusError;
+
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        Status::try_from(value.to_string())
+    }
 }
 
 #[cfg(test)]
